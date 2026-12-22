@@ -1,0 +1,65 @@
+import type { Profile } from '../types/domain';
+
+export const profile: Profile = {
+  name: 'Andika Ibnu Mubarok',
+  targetRole: 'Full-Stack Developer',
+  positioningMain:
+    'Full-Stack Developer focused on building business applications, workflow automation, and system integrations.',
+  positioningSupporting:
+    'I build software solutions that translate business requirements into practical, maintainable applications.',
+  education: "Information Systems, Universitas Bina Insani (Bachelor's degree in progress)",
+  experienceNote: 'Software development since 2023, including an internship.',
+  showGithub: false,
+  channels: [
+    {
+      id: 'email',
+      kind: 'email',
+      label: 'Email',
+      value: 'andikaibnumubarok1@gmail.com',
+      href: 'mailto:andikaibnumubarok1@gmail.com',
+      external: false,
+      valueVerified: true,
+      publicationConsent: true,
+    },
+    {
+      id: 'whatsapp',
+      kind: 'whatsapp',
+      label: 'WhatsApp',
+      value: '+62 813-8427-1014',
+      href: 'https://wa.me/6281384271014',
+      external: true,
+      valueVerified: true,
+      publicationConsent: true,
+    },
+    {
+      id: 'linkedin',
+      kind: 'web',
+      label: 'LinkedIn',
+      value: 'Andika Ibnu Mubarok',
+      href: 'https://www.linkedin.com/in/andika-ibnu-mubarok',
+      external: true,
+      valueVerified: true,
+      publicationConsent: true,
+    },
+    {
+      id: 'instagram',
+      kind: 'web',
+      label: 'Instagram',
+      value: '@andikaim213',
+      href: 'https://www.instagram.com/andikaim213/',
+      external: true,
+      valueVerified: true,
+      publicationConsent: true,
+    },
+    {
+      id: 'github',
+      kind: 'web',
+      label: 'GitHub',
+      value: 'Leryv',
+      href: 'https://github.com/Leryv',
+      external: true,
+      valueVerified: true,
+      publicationConsent: false,
+    },
+  ],
+};
