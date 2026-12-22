@@ -1,4 +1,4 @@
-# Project 03 — Logistics Fleet Allocation System
+# Logistics Fleet Allocation System
 
 Standalone, **100% client-side** interactive case study, pure TypeScript allocation engine, and Redux Toolkit comparison workbench for **Andika Ibnu Mubarok**'s portfolio (`fleet-allocation`), configured for static deployment on **Vercel**.
 
@@ -44,7 +44,7 @@ $$\text{VSO} = \max\left(\frac{\text{used volume}}{\text{volume capacity}},\ \fr
 ## Project Structure
 
 ```text
-03-fleet-allocation/
+fleet-allocation/
 ├─ .agents/                  # Antigravity rules & AI skills
 ├─ .claude/                  # Claude Code memory, skills & slash commands
 ├─ AGENTS.md / CLAUDE.md     # Agent instructions
