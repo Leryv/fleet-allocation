@@ -1,6 +1,6 @@
 # CLAUDE.md — Project 03: Logistics Fleet Allocation System
 
-Read `AGENTS.md` first before making any change in `03-fleet-allocation/`.
+Read `AGENTS.md` first before making any change in `fleet-allocation/`.
 
 ## Key Rules
 - Implement `computeVso`, `classify`, `runFirstFit`, and `runVsoBfd` as pure TypeScript functions under `src/lib/allocation.ts`.
