@@ -52,10 +52,17 @@ export function App({ initialEntries }: AppProps) {
         colorText: isDark ? '#F1F5F9' : '#1E293B',
         colorTextSecondary: isDark ? '#94A3B8' : '#64748B',
         colorBorder: isDark ? '#223654' : '#DCE3EC',
-        colorBorderSecondary: isDark ? '#1E314D' : '#E6ECF3',
-        borderRadius: 8,
+        colorBorderSecondary: isDark ? '#1E314D' : '#DCE3EC',
+        borderRadius: 6,
+        borderRadiusSM: 4,
+        borderRadiusLG: 6,
+        boxShadow: 'none',
+        boxShadowSecondary: 'none',
+        boxShadowTertiary: 'none',
         fontFamily:
-          'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+          '"Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif',
+        fontFamilyCode:
+          '"JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace',
       },
       components: {
         Layout: {
@@ -65,15 +72,40 @@ export function App({ initialEntries }: AppProps) {
         },
         Menu: {
           darkItemBg: 'transparent',
-          darkItemSelectedBg: 'rgba(3, 143, 222, 0.24)',
-          darkItemColor: 'rgba(241, 245, 249, 0.82)',
+          darkItemSelectedBg: 'rgba(3, 143, 222, 0.14)',
+          darkItemColor: 'rgba(241, 245, 249, 0.72)',
           darkItemSelectedColor: '#FFFFFF',
+          itemBorderRadius: 0,
         },
         Button: {
           primaryShadow: 'none',
+          defaultShadow: 'none',
+          dangerShadow: 'none',
+          borderRadius: 6,
+          borderRadiusSM: 5,
         },
         Card: {
           headerBg: 'transparent',
+          borderRadiusLG: 6,
+          boxShadowTertiary: 'none',
+        },
+        Table: {
+          headerBg: isDark ? '#0B1627' : '#F8FAFC',
+          headerColor: isDark ? '#94A3B8' : '#64748B',
+          borderColor: isDark ? '#223654' : '#DCE3EC',
+          rowHoverBg: isDark ? '#132238' : '#F8FAFC',
+          headerBorderRadius: 0,
+        },
+        Segmented: {
+          trackBg: isDark ? '#0B1627' : '#EDF2F7',
+          itemSelectedBg: isDark ? '#17263C' : '#FFFFFF',
+          borderRadius: 5,
+        },
+        Alert: {
+          borderRadiusLG: 6,
+        },
+        Modal: {
+          borderRadiusLG: 6,
         },
       },
     }),

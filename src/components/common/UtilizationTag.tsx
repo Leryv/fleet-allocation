@@ -1,4 +1,3 @@
-import { Tag } from 'antd';
 import type { UtilizationClass } from '../../types/domain';
 
 interface UtilizationTagProps {
@@ -21,6 +20,21 @@ export function getUtilizationColor(utilizationClass: UtilizationClass): string 
   }
 }
 
+export function getUtilizationBadgeVariant(utilizationClass: UtilizationClass): string {
+  switch (utilizationClass) {
+    case 'PERFECT':
+      return 'wb-badge-success';
+    case 'OPTIMAL':
+      return 'wb-badge-info';
+    case 'MODERATE':
+      return 'wb-badge-warning';
+    case 'LOW':
+      return 'wb-badge-neutral';
+    case 'OVER_CAPACITY':
+      return 'wb-badge-danger';
+  }
+}
+
 export function getUtilizationStroke(utilizationClass: UtilizationClass): string {
   switch (utilizationClass) {
     case 'PERFECT':
@@ -28,7 +42,7 @@ export function getUtilizationStroke(utilizationClass: UtilizationClass): string
     case 'OPTIMAL':
       return '#038fde';
     case 'MODERATE':
-      return '#f59e0b';
+      return '#d97706';
     case 'LOW':
       return '#64748b';
     case 'OVER_CAPACITY':
@@ -38,11 +52,13 @@ export function getUtilizationStroke(utilizationClass: UtilizationClass): string
 
 export function UtilizationTag({ utilizationClass, label }: UtilizationTagProps) {
   return (
-    <Tag
-      color={getUtilizationColor(utilizationClass)}
-      className="m-0 font-mono text-[11px] font-semibold tracking-wide"
+    <span
+      className={`wb-badge font-mono text-[10.5px] font-semibold tracking-wide ${getUtilizationBadgeVariant(
+        utilizationClass,
+      )}`}
     >
+      <span className="wb-badge-dot" aria-hidden="true" />
       {label ?? utilizationClass}
-    </Tag>
+    </span>
   );
 }

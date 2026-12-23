@@ -8,7 +8,6 @@ import {
 import {
   Alert,
   Button,
-  Card,
   Checkbox,
   Form,
   Input,
@@ -19,8 +18,6 @@ import {
   Space,
   Switch,
   Table,
-  Tag,
-  Typography,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useMemo, useState } from 'react';
@@ -45,8 +42,6 @@ import type {
   OriginHub,
   VehicleCategory,
 } from '../types/domain';
-
-const { Title, Paragraph } = Typography;
 
 const ALL_CATEGORIES: VehicleCategory[] = [
   'BLIND_VAN',
@@ -148,7 +143,7 @@ export function DeliveriesPage() {
     {
       title: t.deliveries.columns.include,
       key: 'include',
-      width: 72,
+      width: 68,
       align: 'center',
       render: (_, record) => (
         <Switch
@@ -164,41 +159,51 @@ export function DeliveriesPage() {
       dataIndex: 'orderCode',
       key: 'orderCode',
       sorter: (a, b) => a.orderCode.localeCompare(b.orderCode),
-      render: (code: string) => <span className="font-mono text-xs font-semibold">{code}</span>,
+      render: (code: string) => (
+        <span className="font-mono text-xs font-semibold tabular-nums text-text">
+          {code}
+        </span>
+      ),
     },
     {
       title: t.deliveries.columns.origin,
       dataIndex: 'origin',
       key: 'origin',
-      render: (origin: OriginHub) => <span className="text-xs">{origin}</span>,
+      render: (origin: OriginHub) => <span className="text-xs text-text">{origin}</span>,
     },
     {
       title: t.deliveries.columns.zone,
       dataIndex: 'destinationZone',
-      key: 'destinationZone',
+      key: 'zone',
       render: (zone: DestinationZone) => (
-        <Tag color="blue" className="m-0 text-[11px]">
-          {t.zones[zone]}
-        </Tag>
+        <span className="wb-badge wb-badge-neutral">{t.zones[zone]}</span>
       ),
     },
     {
       title: t.deliveries.columns.stop,
       dataIndex: 'stopId',
       key: 'stopId',
-      render: (stop: string) => <span className="font-mono text-xs">{stop}</span>,
+      render: (stop: string) => (
+        <span className="font-mono text-xs tabular-nums text-text-muted">{stop}</span>
+      ),
     },
     {
       title: t.deliveries.columns.window,
       dataIndex: 'deliveryWindow',
       key: 'deliveryWindow',
       render: (w: DeliveryWindow) => (
-        <Tag
-          color={w === 'COLD_CHAIN' ? 'geekblue' : w === 'PM_WINDOW' ? 'gold' : 'default'}
-          className="m-0 text-[11px]"
+        <span
+          className={`wb-badge ${
+            w === 'COLD_CHAIN'
+              ? 'wb-badge-info'
+              : w === 'PM_WINDOW'
+                ? 'wb-badge-warning'
+                : 'wb-badge-neutral'
+          }`}
         >
+          <span className="wb-badge-dot" aria-hidden="true" />
           {t.windows[w]}
-        </Tag>
+        </span>
       ),
     },
     {
@@ -207,7 +212,9 @@ export function DeliveriesPage() {
       key: 'volumeM3',
       align: 'right',
       sorter: (a, b) => a.volumeM3 - b.volumeM3,
-      render: (v: number) => <span className="font-mono text-xs">{v} m³</span>,
+      render: (v: number) => (
+        <span className="font-mono text-xs tabular-nums text-text">{v} m³</span>
+      ),
     },
     {
       title: t.deliveries.columns.payload,
@@ -215,7 +222,11 @@ export function DeliveriesPage() {
       key: 'payloadKg',
       align: 'right',
       sorter: (a, b) => a.payloadKg - b.payloadKg,
-      render: (p: number) => <span className="font-mono text-xs">{p.toLocaleString()} kg</span>,
+      render: (p: number) => (
+        <span className="font-mono text-xs tabular-nums text-text">
+          {p.toLocaleString()} kg
+        </span>
+      ),
     },
     {
       title: t.deliveries.columns.categories,
@@ -225,9 +236,9 @@ export function DeliveriesPage() {
       render: (cats: VehicleCategory[]) => (
         <div className="flex flex-wrap gap-1">
           {cats.map((c) => (
-            <Tag key={c} className="m-0 text-[10px]">
+            <span key={c} className="wb-badge wb-badge-neutral font-mono text-[10px]">
               {t.categories[c]}
-            </Tag>
+            </span>
           ))}
         </div>
       ),
@@ -235,10 +246,10 @@ export function DeliveriesPage() {
     {
       title: t.deliveries.columns.actions,
       key: 'actions',
-      width: 100,
+      width: 92,
       align: 'center',
       render: (_, record) => (
-        <Space size={4}>
+        <Space size={2}>
           <Button
             type="text"
             size="small"
@@ -266,119 +277,127 @@ export function DeliveriesPage() {
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Title level={1} className="!m-0 !text-2xl !font-bold text-text">
+    <div className="space-y-4">
+      {/* Flat Header */}
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
+        <div className="max-w-3xl">
+          <h1 className="m-0 text-2xl font-bold tracking-tight text-text">
             {t.deliveries.pageTitle}
-          </Title>
-          <Paragraph className="!mb-0 !mt-1 max-w-3xl text-sm text-text-muted">
-            {t.deliveries.pageSubtitle}
-          </Paragraph>
+          </h1>
+          <p className="m-0 mt-1 text-[13px] text-text-muted">{t.deliveries.pageSubtitle}</p>
         </div>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openAddModal}>
+        <Button type="primary" size="middle" icon={<PlusOutlined />} onClick={openAddModal}>
           {t.deliveries.addOrderButton}
         </Button>
       </div>
 
       <DisclaimerBar compact />
 
-      <Card size="small" className="border-border bg-surface">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-              {t.deliveries.presetHeading}
-            </div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {PRESET_ORDER.map((presetId) => (
-                <Button
+      {/* Compact Preset & Boundary-Lab Link Bar */}
+      <div className="flex flex-col gap-3 rounded-[6px] border border-border bg-surface px-4 py-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-text-muted">
+            {t.deliveries.presetHeading}
+          </div>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {PRESET_ORDER.map((presetId) => {
+              const active = activePresetId === presetId;
+              return (
+                <button
                   key={presetId}
-                  size="small"
-                  type={activePresetId === presetId ? 'primary' : 'default'}
+                  type="button"
                   onClick={() => dispatch(loadPreset(presetId))}
+                  aria-pressed={active}
+                  className={`rounded-[5px] border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    active
+                      ? 'border-accent bg-accent text-accent-contrast'
+                      : 'border-border bg-bg text-text hover:bg-surface-muted'
+                  }`}
                 >
                   {t.presets[presetId].label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs md:max-w-sm">
-            <div className="font-semibold text-text">
-              <ExperimentOutlined className="mr-1.5" style={{ color: 'var(--amber)' }} />
-              {t.deliveries.boundaryQuickTitle}
-            </div>
-            <div className="mt-0.5 text-text-muted">{t.deliveries.boundaryQuickDesc}</div>
-            <Button
-              type="link"
-              size="small"
-              className="!h-auto !p-0 !pt-1 text-xs font-semibold"
-              onClick={() => navigate('/constraints')}
-            >
-              {t.nav.constraints} →
-            </Button>
+                </button>
+              );
+            })}
           </div>
         </div>
-      </Card>
+
+        <div className="border-l-2 border-amber pl-3 text-xs md:max-w-sm">
+          <div className="flex items-center gap-1.5 font-semibold text-text">
+            <ExperimentOutlined style={{ color: 'var(--amber)' }} />
+            <span>{t.deliveries.boundaryQuickTitle}</span>
+          </div>
+          <div className="mt-0.5 text-[11px] leading-snug text-text-muted">
+            {t.deliveries.boundaryQuickDesc}
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/constraints')}
+            className="mt-1 text-[11.5px] font-semibold text-accent hover:underline"
+          >
+            {t.nav.constraints} →
+          </button>
+        </div>
+      </div>
 
       {validationError && <Alert type="error" showIcon message={validationError} />}
-      {actionNotice && <Alert type="info" showIcon closable message={actionNotice} />}
+      {actionNotice && (
+        <div className="border-l-2 border-accent bg-surface-muted/60 px-3 py-1.5 text-xs text-text-muted">
+          {actionNotice}
+        </div>
+      )}
 
-      <Card
-        size="small"
-        className="border-border bg-surface"
-        title={
-          <div className="flex flex-wrap items-center justify-between gap-2 py-1">
-            <h2 className="m-0 text-sm font-semibold text-text">
-              {t.deliveries.tableHeading(filteredOrders.length)}
-            </h2>
-            <Space wrap size="small">
-              <Input
-                allowClear
-                size="small"
-                prefix={<SearchOutlined />}
-                placeholder={t.deliveries.searchPlaceholder}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                style={{ width: 200 }}
-              />
-              <Select
-                size="small"
-                value={originFilter}
-                onChange={setOriginFilter}
-                style={{ width: 130 }}
-                aria-label={t.deliveries.filterOrigin}
-                options={[
-                  { label: `${t.deliveries.filterOrigin}: ${t.deliveries.allFilter}`, value: 'ALL' },
-                  ...ALL_ORIGINS.map((o) => ({ label: o, value: o })),
-                ]}
-              />
-              <Select
-                size="small"
-                value={zoneFilter}
-                onChange={setZoneFilter}
-                style={{ width: 145 }}
-                aria-label={t.deliveries.filterZone}
-                options={[
-                  { label: `${t.deliveries.filterZone}: ${t.deliveries.allFilter}`, value: 'ALL' },
-                  ...ALL_ZONES.map((z) => ({ label: t.zones[z], value: z })),
-                ]}
-              />
-              <Select
-                size="small"
-                value={windowFilter}
-                onChange={setWindowFilter}
-                style={{ width: 140 }}
-                aria-label={t.deliveries.filterWindow}
-                options={[
-                  { label: `${t.deliveries.filterWindow}: ${t.deliveries.allFilter}`, value: 'ALL' },
-                  ...ALL_WINDOWS.map((w) => ({ label: t.windows[w], value: w })),
-                ]}
-              />
-            </Space>
-          </div>
-        }
-      >
+      {/* Single Fused Search/Filter Toolbar + Delivery Orders Table */}
+      <div className="overflow-hidden rounded-[6px] border border-border bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border px-4 py-2.5">
+          <h2 className="m-0 font-mono text-[13px] font-semibold tabular-nums text-text">
+            {t.deliveries.tableHeading(filteredOrders.length)}
+          </h2>
+          <Space wrap size={6}>
+            <Input
+              allowClear
+              size="small"
+              prefix={<SearchOutlined className="text-text-muted" />}
+              placeholder={t.deliveries.searchPlaceholder}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{ width: 200 }}
+            />
+            <Select
+              size="small"
+              value={originFilter}
+              onChange={setOriginFilter}
+              style={{ width: 132 }}
+              aria-label={t.deliveries.filterOrigin}
+              options={[
+                { label: `${t.deliveries.filterOrigin}: ${t.deliveries.allFilter}`, value: 'ALL' },
+                ...ALL_ORIGINS.map((o) => ({ label: o, value: o })),
+              ]}
+            />
+            <Select
+              size="small"
+              value={zoneFilter}
+              onChange={setZoneFilter}
+              style={{ width: 146 }}
+              aria-label={t.deliveries.filterZone}
+              options={[
+                { label: `${t.deliveries.filterZone}: ${t.deliveries.allFilter}`, value: 'ALL' },
+                ...ALL_ZONES.map((z) => ({ label: t.zones[z], value: z })),
+              ]}
+            />
+            <Select
+              size="small"
+              value={windowFilter}
+              onChange={setWindowFilter}
+              style={{ width: 142 }}
+              aria-label={t.deliveries.filterWindow}
+              options={[
+                { label: `${t.deliveries.filterWindow}: ${t.deliveries.allFilter}`, value: 'ALL' },
+                ...ALL_WINDOWS.map((w) => ({ label: t.windows[w], value: w })),
+              ]}
+            />
+          </Space>
+        </div>
+
         <Table<DeliveryOrder>
           className="fleet-table"
           rowKey="id"
@@ -388,7 +407,7 @@ export function DeliveriesPage() {
           dataSource={filteredOrders}
           columns={columns}
         />
-      </Card>
+      </div>
 
       <Modal
         open={modalOpen}

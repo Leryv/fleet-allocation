@@ -5,7 +5,7 @@ import {
   CodeOutlined,
   InfoCircleOutlined,
 } from '@ant-design/icons';
-import { Card, Col, Collapse, Row, Tabs, Tag, Typography } from 'antd';
+import { Collapse, Tabs } from 'antd';
 import { DisclaimerBar } from '../components/common/DisclaimerBar';
 import { UtilizationTag } from '../components/common/UtilizationTag';
 import { AllocationPipelineDiagram } from '../components/diagrams/AllocationPipelineDiagram';
@@ -18,8 +18,6 @@ import {
 } from '../lib/visibility';
 import { useAppSelector } from '../store';
 import type { UtilizationClass } from '../types/domain';
-
-const { Title, Paragraph, Text } = Typography;
 
 export function CaseStudyPage() {
   const locale = useAppSelector((s) => s.ui.locale);
@@ -38,12 +36,12 @@ export function CaseStudyPage() {
         </span>
       ),
       children: (
-        <div className="space-y-5">
-          <Card size="small" className="border-border bg-surface">
-            <Title level={2} className="!m-0 !text-lg !font-semibold text-text">
+        <div className="space-y-4">
+          <section className="rounded-[6px] border border-border bg-bg/40 p-4">
+            <h2 className="m-0 text-base font-semibold text-text">
               {t.caseStudy.overviewHeading}
-            </Title>
-            <div className="mt-3 max-w-prose space-y-2.5 text-sm text-text-muted">
+            </h2>
+            <div className="mt-2.5 max-w-prose space-y-2 text-[13px] leading-relaxed text-text-muted">
               {t.caseStudy.overviewParagraphs.map((p) => (
                 <p key={p} className="m-0">
                   {p}
@@ -54,90 +52,84 @@ export function CaseStudyPage() {
                 {t.caseStudy.businessContext}
               </p>
             </div>
-          </Card>
+          </section>
 
-          <Card size="small" className="border-border bg-surface">
-            <Title level={3} className="!m-0 !text-base !font-semibold text-text">
+          <section className="rounded-[6px] border border-border bg-bg/40 p-4">
+            <h3 className="m-0 text-sm font-semibold text-text">
               {t.caseStudy.whyFirstFitTitle}
-            </Title>
-            <Paragraph className="!mb-0 !mt-1.5 max-w-prose text-sm text-text-muted">
+            </h3>
+            <p className="m-0 mt-1.5 max-w-prose text-[13px] leading-relaxed text-text-muted">
               {t.caseStudy.problemSummary}
-            </Paragraph>
-            <ul className="m-0 mt-3 max-w-prose list-disc space-y-1.5 pl-5 text-sm text-text-muted">
+            </p>
+            <ul className="m-0 mt-2.5 max-w-prose list-disc space-y-1.5 pl-5 text-[13px] text-text-muted">
               {t.caseStudy.whyFirstFitPoints.map((pt) => (
                 <li key={pt}>{pt}</li>
               ))}
             </ul>
-          </Card>
+          </section>
 
-          <Row gutter={[16, 16]}>
-            <Col xs={24} lg={13}>
-              <Card
-                size="small"
-                className="h-full border-border bg-surface"
-                title={
-                  <span className="text-sm font-semibold text-text">
-                    {t.caseStudy.constraintsHeading}
-                  </span>
-                }
-              >
-                <div className="space-y-2">
-                  {project03.constraints.map((c) => (
-                    <div
-                      key={c.key}
-                      className="rounded-md border border-border bg-bg px-3 py-2 text-xs"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-text">
-                          {c.number}. {t.constraintDetails[c.key].name}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="overflow-hidden rounded-[6px] border border-border bg-surface lg:col-span-7">
+              <div className="border-b border-border bg-surface-muted/40 px-3.5 py-2 text-xs font-semibold text-text">
+                {t.caseStudy.constraintsHeading}
+              </div>
+              <div className="divide-y divide-border">
+                {project03.constraints.map((c) => (
+                  <div key={c.key} className="px-3.5 py-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-text">
+                        <span className="mr-1.5 font-mono text-text-muted">
+                          0{c.number}
                         </span>
-                        <code className="text-[11px] text-accent">{c.key}</code>
+                        {t.constraintDetails[c.key].name}
+                      </span>
+                      <code className="font-mono text-[10.5px] text-accent">{c.key}</code>
+                    </div>
+                    <div className="mt-0.5 pl-5 text-text-muted">
+                      {t.constraintDetails[c.key].explanation}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-[6px] border border-border bg-surface lg:col-span-5">
+              <div className="border-b border-border bg-surface-muted/40 px-3.5 py-2 text-xs font-semibold text-text">
+                {t.caseStudy.vsoModelHeading}
+              </div>
+              <div className="p-3.5">
+                <code className="block rounded-[4px] border border-border bg-surface-muted/70 p-2.5 font-mono text-[11.5px] font-semibold text-text">
+                  {project03.vsoFormulaText}
+                </code>
+                <div className="mt-3 divide-y divide-border rounded-[4px] border border-border">
+                  {(
+                    [
+                      'PERFECT',
+                      'OPTIMAL',
+                      'MODERATE',
+                      'LOW',
+                      'OVER_CAPACITY',
+                    ] as UtilizationClass[]
+                  ).map((cls) => (
+                    <div key={cls} className="px-3 py-2 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <UtilizationTag
+                          utilizationClass={cls}
+                          label={t.classes[cls].label}
+                        />
+                        <code className="font-mono text-[10.5px] tabular-nums text-text">
+                          {t.classes[cls].rule}
+                        </code>
                       </div>
-                      <div className="mt-0.5 text-text-muted">
-                        {t.constraintDetails[c.key].explanation}
+                      <div className="mt-1 text-[11.5px] text-text-muted">
+                        {t.classes[cls].interpretation}
                       </div>
                     </div>
                   ))}
                 </div>
-              </Card>
-            </Col>
-            <Col xs={24} lg={11}>
-              <Card
-                size="small"
-                className="h-full border-border bg-surface"
-                title={
-                  <span className="text-sm font-semibold text-text">
-                    {t.caseStudy.vsoModelHeading}
-                  </span>
-                }
-              >
-                <code className="block rounded-md border border-border bg-surface-muted p-3 text-xs font-semibold text-text">
-                  {project03.vsoFormulaText}
-                </code>
-                <div className="mt-3 space-y-2">
-                  {(['PERFECT', 'OPTIMAL', 'MODERATE', 'LOW', 'OVER_CAPACITY'] as UtilizationClass[]).map(
-                    (cls) => (
-                      <div
-                        key={cls}
-                        className="rounded-md border border-border bg-bg px-3 py-2 text-xs"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <UtilizationTag
-                            utilizationClass={cls}
-                            label={t.classes[cls].label}
-                          />
-                          <code className="text-[11px] text-text">{t.classes[cls].rule}</code>
-                        </div>
-                        <div className="mt-1 text-text-muted">
-                          {t.classes[cls].interpretation}
-                        </div>
-                      </div>
-                    ),
-                  )}
-                </div>
-              </Card>
-            </Col>
-          </Row>
+              </div>
+            </div>
+          </div>
         </div>
       ),
     },
@@ -150,7 +142,7 @@ export function CaseStudyPage() {
         </span>
       ),
       children: (
-        <div className="space-y-5">
+        <div className="space-y-4">
           <AllocationPipelineDiagram meta={project03.diagrams.pipeline} />
           <FirstFitVsBfdDiagram meta={project03.diagrams.comparison} />
         </div>
@@ -166,43 +158,29 @@ export function CaseStudyPage() {
       ),
       children: (
         <div className="space-y-4">
-          <Row gutter={[16, 16]}>
-            <Col xs={24} md={12}>
-              <Card
-                size="small"
-                className="h-full border-border bg-surface"
-                title={
-                  <span className="font-mono text-sm font-semibold text-text">
-                    {t.caseStudy.firstFitStepsTitle}
-                  </span>
-                }
-              >
-                <ol className="m-0 list-decimal space-y-2 pl-5 text-sm text-text-muted">
-                  {t.caseStudy.firstFitSteps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-              </Card>
-            </Col>
-            <Col xs={24} md={12}>
-              <Card
-                size="small"
-                className="h-full border-sky-500/40 bg-surface"
-                title={
-                  <span className="font-mono text-sm font-semibold text-accent">
-                    {t.caseStudy.vsoBfdStepsTitle}
-                  </span>
-                }
-              >
-                <ol className="m-0 list-decimal space-y-2 pl-5 text-sm text-text-muted">
-                  {t.caseStudy.vsoBfdSteps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-              </Card>
-            </Col>
-          </Row>
-          <div className="rounded-lg border border-border bg-surface-muted px-4 py-3 text-xs text-text-muted">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="overflow-hidden rounded-[6px] border border-border bg-surface">
+              <div className="border-b border-border bg-surface-muted/40 px-4 py-2 font-mono text-xs font-semibold text-text">
+                {t.caseStudy.firstFitStepsTitle}
+              </div>
+              <ol className="m-0 list-decimal space-y-2 p-4 pl-8 text-[13px] text-text-muted">
+                {t.caseStudy.firstFitSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </div>
+            <div className="overflow-hidden rounded-[6px] border border-accent/45 bg-surface">
+              <div className="border-b border-border bg-accent/5 px-4 py-2 font-mono text-xs font-semibold text-accent">
+                {t.caseStudy.vsoBfdStepsTitle}
+              </div>
+              <ol className="m-0 list-decimal space-y-2 p-4 pl-8 text-[13px] text-text-muted">
+                {t.caseStudy.vsoBfdSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </div>
+          </div>
+          <div className="border-l-2 border-accent/70 bg-surface-muted/50 px-3 py-2 text-xs text-text-muted">
             {t.caseStudy.localSearchNote}
           </div>
         </div>
@@ -221,19 +199,19 @@ export function CaseStudyPage() {
           defaultActiveKey={project03.decisions.map((d) => d.id)}
           items={project03.decisions.map((item) => ({
             key: item.id,
-            label: <span className="font-semibold text-text">{item.decision}</span>,
+            label: <span className="text-[13px] font-semibold text-text">{item.decision}</span>,
             children: (
-              <div className="space-y-3 text-sm text-text-muted">
+              <div className="space-y-2.5 text-[13px] text-text-muted">
                 <div>
-                  <Text strong className="text-xs uppercase tracking-wider text-text">
+                  <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-text">
                     {t.caseStudy.contextField}
-                  </Text>
+                  </div>
                   <p className="m-0 mt-0.5">{item.context}</p>
                 </div>
                 <div>
-                  <Text strong className="text-xs uppercase tracking-wider text-text">
+                  <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-text">
                     {t.caseStudy.alternativesField}
-                  </Text>
+                  </div>
                   <ul className="m-0 mt-0.5 list-disc pl-5">
                     {item.alternatives.map((alt) => (
                       <li key={alt}>{alt}</li>
@@ -241,15 +219,15 @@ export function CaseStudyPage() {
                   </ul>
                 </div>
                 <div>
-                  <Text strong className="text-xs uppercase tracking-wider text-text">
+                  <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-text">
                     {t.caseStudy.whyField}
-                  </Text>
+                  </div>
                   <p className="m-0 mt-0.5">{item.why}</p>
                 </div>
                 <div>
-                  <Text strong className="text-xs uppercase tracking-wider text-text">
+                  <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-text">
                     {t.caseStudy.tradeOffField}
-                  </Text>
+                  </div>
                   <p className="m-0 mt-0.5">{item.tradeOff}</p>
                 </div>
               </div>
@@ -269,149 +247,140 @@ export function CaseStudyPage() {
       children: (
         <div className="space-y-4">
           {project03.highlights.map((highlight) => (
-            <Card
+            <div
               key={highlight.title}
-              size="small"
-              className="border-border bg-surface"
-              title={
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-text">
-                    {t.caseStudy.highlightTitle}
-                  </span>
-                  <Tag className="m-0 text-[11px]">{t.caseStudy.codeLabel}</Tag>
-                </div>
-              }
+              className="overflow-hidden rounded-[6px] border border-border bg-surface"
             >
-              <Paragraph className="!mb-3 max-w-prose text-sm text-text-muted">
-                {t.caseStudy.highlightSummary}
-              </Paragraph>
-              {highlight.codeSnippet && (
-                <pre className="m-0 overflow-x-auto rounded-lg border border-border bg-surface-muted p-4 text-xs leading-relaxed text-text">
-                  <code>{highlight.codeSnippet}</code>
-                </pre>
-              )}
-            </Card>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/40 px-4 py-2">
+                <span className="text-[13px] font-semibold text-text">
+                  {t.caseStudy.highlightTitle}
+                </span>
+                <span className="wb-badge wb-badge-neutral font-mono text-[10px]">
+                  {t.caseStudy.codeLabel}
+                </span>
+              </div>
+              <div className="p-4">
+                <p className="m-0 mb-3 max-w-prose text-[13px] text-text-muted">
+                  {t.caseStudy.highlightSummary}
+                </p>
+                {highlight.codeSnippet && (
+                  <pre className="m-0 overflow-x-auto rounded-[4px] border border-border bg-surface-muted/70 p-3.5 font-mono text-xs leading-relaxed text-text">
+                    <code>{highlight.codeSnippet}</code>
+                  </pre>
+                )}
+              </div>
+            </div>
           ))}
 
-          <Row gutter={[16, 16]}>
-            <Col xs={24} md={12}>
-              <Card
-                size="small"
-                className="h-full border-border bg-surface"
-                title={
-                  <span className="text-sm font-semibold text-text">
-                    {t.caseStudy.limitationsHeading}
-                  </span>
-                }
-              >
-                <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm text-text-muted">
-                  {t.caseStudy.limitations.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </Card>
-            </Col>
-            <Col xs={24} md={12}>
-              <Card
-                size="small"
-                className="h-full border-border bg-surface"
-                title={
-                  <span className="text-sm font-semibold text-text">
-                    {t.caseStudy.learnedHeading}
-                  </span>
-                }
-              >
-                <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm text-text-muted">
-                  {t.caseStudy.whatILearned.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </Card>
-            </Col>
-          </Row>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="overflow-hidden rounded-[6px] border border-border bg-surface">
+              <div className="border-b border-border bg-surface-muted/40 px-4 py-2 text-xs font-semibold text-text">
+                {t.caseStudy.limitationsHeading}
+              </div>
+              <ul className="m-0 list-disc space-y-1.5 p-4 pl-8 text-[13px] text-text-muted">
+                {t.caseStudy.limitations.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="overflow-hidden rounded-[6px] border border-border bg-surface">
+              <div className="border-b border-border bg-surface-muted/40 px-4 py-2 text-xs font-semibold text-text">
+                {t.caseStudy.learnedHeading}
+              </div>
+              <ul className="m-0 list-disc space-y-1.5 p-4 pl-8 text-[13px] text-text-muted">
+                {t.caseStudy.whatILearned.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       ),
     },
   ];
 
   return (
-    <div className="space-y-5">
-      <div>
-        <Title level={1} className="!m-0 !text-2xl !font-bold text-text">
+    <div className="space-y-4">
+      {/* Flat Editorial Header */}
+      <div className="border-b border-border pb-4">
+        <h1 className="m-0 text-2xl font-bold tracking-tight text-text">
           {t.caseStudy.pageTitle}
-        </Title>
-        <Paragraph className="!mb-0 !mt-1 max-w-3xl text-sm text-text-muted">
+        </h1>
+        <p className="m-0 mt-1 max-w-3xl text-[13px] text-text-muted">
           {t.caseStudy.pageSubtitle}
-        </Paragraph>
+        </p>
       </div>
 
-      <DisclaimerBar />
+      <DisclaimerBar compact />
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} xl={18}>
-          <Card size="small" className="border-border bg-surface">
-            <Tabs defaultActiveKey="overview" items={tabItems} />
-          </Card>
-        </Col>
-        <Col xs={24} xl={6}>
-          <Card
-            size="small"
-            className="border-border bg-surface"
-            title={
-              <span className="text-sm font-semibold text-text">
-                {t.caseStudy.atAGlanceTitle}
-              </span>
-            }
-          >
-            <dl className="m-0 space-y-3 text-xs">
-              <div>
-                <dt className="font-semibold text-text">{t.caseStudy.disclosureLabel}</dt>
-                <dd className="m-0 mt-0.5 text-text-muted">{t.caseStudy.disclosureValue}</dd>
-              </div>
-              {visibleStatus && (
-                <div>
-                  <dt className="font-semibold text-text">Status</dt>
-                  <dd className="m-0 mt-0.5">
-                    <Tag>{visibleStatus}</Tag>
-                  </dd>
-                </div>
-              )}
-              {visibleContribution && (
-                <div>
-                  <dt className="font-semibold text-text">Contribution</dt>
-                  <dd className="m-0 mt-0.5 text-text-muted">{visibleContribution}</dd>
-                </div>
-              )}
-              <div>
-                <dt className="font-semibold text-text">
-                  {t.caseStudy.caseStudyStackLabel}
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
+        <div className="overflow-hidden rounded-[6px] border border-border bg-surface xl:col-span-9">
+          <Tabs className="wb-tabs" defaultActiveKey="overview" items={tabItems} />
+        </div>
+
+        <aside className="overflow-hidden rounded-[6px] border border-border bg-surface xl:col-span-3">
+          <div className="border-b border-border bg-surface-muted/40 px-4 py-2.5 text-[12px] font-semibold text-text">
+            {t.caseStudy.atAGlanceTitle}
+          </div>
+          <dl className="m-0 divide-y divide-border text-xs">
+            <div className="px-4 py-3">
+              <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                {t.caseStudy.disclosureLabel}
+              </dt>
+              <dd className="m-0 mt-1 text-text">{t.caseStudy.disclosureValue}</dd>
+            </div>
+            {visibleStatus && (
+              <div className="px-4 py-3">
+                <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                  Status
                 </dt>
-                <dd className="m-0 mt-1 flex flex-wrap gap-1">
-                  {project03.caseStudyStack.map((s) => (
-                    <Tag key={s} className="m-0 text-[11px]">
-                      {s}
-                    </Tag>
-                  ))}
+                <dd className="m-0 mt-1">
+                  <span className="wb-badge wb-badge-neutral">{visibleStatus}</span>
                 </dd>
               </div>
-              <div>
-                <dt className="font-semibold text-text">
-                  {t.caseStudy.simulationStackLabel}
+            )}
+            {visibleContribution && (
+              <div className="px-4 py-3">
+                <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                  Contribution
                 </dt>
-                <dd className="m-0 mt-1 flex flex-wrap gap-1">
-                  {['React', 'TypeScript', 'Ant Design v5', 'React Router v6', 'Redux Toolkit', 'Tailwind CSS'].map(
-                    (s) => (
-                      <Tag key={s} color="blue" className="m-0 text-[11px]">
-                        {s}
-                      </Tag>
-                    ),
-                  )}
-                </dd>
+                <dd className="m-0 mt-1 text-text-muted">{visibleContribution}</dd>
               </div>
-            </dl>
-          </Card>
-        </Col>
-      </Row>
+            )}
+            <div className="px-4 py-3">
+              <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                {t.caseStudy.caseStudyStackLabel}
+              </dt>
+              <dd className="m-0 mt-1.5 flex flex-wrap gap-1">
+                {project03.caseStudyStack.map((s) => (
+                  <span key={s} className="wb-badge wb-badge-neutral font-mono text-[10px]">
+                    {s}
+                  </span>
+                ))}
+              </dd>
+            </div>
+            <div className="px-4 py-3">
+              <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                {t.caseStudy.simulationStackLabel}
+              </dt>
+              <dd className="m-0 mt-1.5 flex flex-wrap gap-1">
+                {[
+                  'React',
+                  'TypeScript',
+                  'Ant Design v5',
+                  'React Router v6',
+                  'Redux Toolkit',
+                  'Tailwind CSS',
+                ].map((s) => (
+                  <span key={s} className="wb-badge wb-badge-info font-mono text-[10px]">
+                    {s}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
     </div>
   );
 }

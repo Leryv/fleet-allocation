@@ -1,21 +1,16 @@
 import {
   ExperimentOutlined,
-  TruckOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
 import {
   Alert,
   Button,
-  Card,
-  Col,
   InputNumber,
   Progress,
-  Row,
   Select,
   Slider,
   Switch,
   Table,
-  Typography,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useMemo, useState } from 'react';
@@ -30,8 +25,6 @@ import { classify, computeVso, VSO_EPSILON } from '../lib/allocation';
 import { useAppDispatch, useAppSelector } from '../store';
 import { toggleVehicleActive } from '../store/allocationSlice';
 import type { ConstraintDefinition, UtilizationClass } from '../types/domain';
-
-const { Title, Paragraph, Text } = Typography;
 
 const BOUNDARY_PRESETS = [
   { label: '0.4999 (LOW)', ratio: 0.4999 },
@@ -123,17 +116,21 @@ export function ConstraintsLabPage() {
       title: '#',
       dataIndex: 'number',
       key: 'number',
-      width: 48,
+      width: 44,
       align: 'center',
-      render: (num: number) => <span className="font-mono text-xs font-semibold">{num}</span>,
+      render: (num: number) => (
+        <span className="font-mono text-xs font-semibold tabular-nums text-text-muted">
+          {num}
+        </span>
+      ),
     },
     {
       title: 'Key',
       dataIndex: 'key',
       key: 'key',
-      width: 230,
+      width: 220,
       render: (key: ConstraintDefinition['key']) => (
-        <code className="rounded bg-surface-muted px-1.5 py-0.5 text-[11px] font-semibold">
+        <code className="rounded-[4px] border border-border bg-surface-muted/70 px-1.5 py-0.5 text-[10.5px] font-semibold text-text">
           {key}
         </code>
       ),
@@ -146,7 +143,7 @@ export function ConstraintsLabPage() {
           <div className="text-xs font-semibold text-text">
             {t.constraintDetails[record.key].name}
           </div>
-          <div className="text-xs text-text-muted">
+          <div className="text-[11.5px] text-text-muted">
             {t.constraintDetails[record.key].explanation}
           </div>
         </div>
@@ -162,214 +159,211 @@ export function ConstraintsLabPage() {
   }));
 
   return (
-    <div className="space-y-5">
-      <div>
-        <Title level={1} className="!m-0 !text-2xl !font-bold text-text">
+    <div className="space-y-4">
+      {/* Flat Header */}
+      <div className="border-b border-border pb-4">
+        <h1 className="m-0 text-2xl font-bold tracking-tight text-text">
           {t.constraints.pageTitle}
-        </Title>
-        <Paragraph className="!mb-0 !mt-1 max-w-3xl text-sm text-text-muted">
+        </h1>
+        <p className="m-0 mt-1 max-w-3xl text-[13px] text-text-muted">
           {t.constraints.pageSubtitle}
-        </Paragraph>
+        </p>
       </div>
 
       <DisclaimerBar compact />
 
-      {/* Interactive VSO Formula & Boundary Explorer */}
+      {/* 2-Pane VSO Formula & Boundary Inspector */}
       {selectedVehicle && (
-        <Card
-          size="small"
-          className="border-sky-500/40 bg-surface shadow-sm"
-          title={
-            <div className="flex flex-wrap items-center justify-between gap-2 py-1">
-              <div>
-                <div className="text-sm font-semibold text-text">
-                  <ExperimentOutlined className="mr-1.5 text-accent" />
-                  {t.constraints.labTitle}
-                </div>
-                <div className="text-xs font-normal text-text-muted">
-                  {t.constraints.labSubtitle}
-                </div>
-              </div>
-              <UtilizationTag
-                utilizationClass={computed.utilizationClass}
-                label={t.classes[computed.utilizationClass].label}
-              />
+        <div className="overflow-hidden rounded-[6px] border border-border bg-surface">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/35 px-4 py-2.5">
+            <div>
+              <h2 className="m-0 flex items-center gap-1.5 text-[13px] font-semibold text-text">
+                <ExperimentOutlined className="text-accent" />
+                {t.constraints.labTitle}
+              </h2>
+              <p className="m-0 mt-0.5 text-[11.5px] text-text-muted">
+                {t.constraints.labSubtitle}
+              </p>
             </div>
-          }
-        >
-          <div className="mb-4 rounded-lg border border-border bg-surface-muted px-3.5 py-2.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-              {t.constraints.formulaCardTitle}
-            </div>
-            <code className="mt-0.5 block font-mono text-xs font-semibold text-text sm:text-sm">
-              {project03.vsoFormulaText}
-            </code>
-            <div className="mt-1 text-[11px] text-text-muted">
-              {t.constraints.boundaryNote} (<code>VSO_EPSILON = {VSO_EPSILON}</code>)
-            </div>
+            <UtilizationTag
+              utilizationClass={computed.utilizationClass}
+              label={t.classes[computed.utilizationClass].label}
+            />
           </div>
 
-          <Row gutter={[16, 16]}>
-            <Col xs={24} lg={13}>
-              <div className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="vso-lab-vehicle"
-                    className="mb-1 block text-xs font-semibold text-text"
-                  >
-                    {t.constraints.selectVehicleLabel}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-bg/60 px-4 py-2 text-[11px]">
+            <code className="font-mono font-semibold text-text">
+              {project03.vsoFormulaText}
+            </code>
+            <span className="text-text-muted">
+              <code className="font-mono tabular-nums text-text">
+                VSO_EPSILON = {VSO_EPSILON}
+              </code>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+            {/* Left Pane: Controls */}
+            <div className="space-y-4 p-4 lg:col-span-7">
+              <div>
+                <label
+                  htmlFor="vso-lab-vehicle"
+                  className="mb-1 block text-xs font-semibold text-text"
+                >
+                  {t.constraints.selectVehicleLabel}
+                </label>
+                <Select
+                  id="vso-lab-vehicle"
+                  className="w-full"
+                  value={selectedVehicle.id}
+                  onChange={handleVehicleChange}
+                  options={vehicles.map((v) => ({
+                    value: v.id,
+                    label: `${v.name} — ${t.categories[v.category]} (${v.volumeCapacity} m³ / ${v.payloadCapacity.toLocaleString()} kg)`,
+                  }))}
+                />
+              </div>
+
+              <div>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <label htmlFor="vso-vol-input" className="text-xs font-semibold text-text">
+                    {t.constraints.usedVolumeLabel}{' '}
+                    <span className="font-mono font-normal tabular-nums text-text-muted">
+                      (max {selectedVehicle.volumeCapacity} m³)
+                    </span>
                   </label>
-                  <Select
-                    id="vso-lab-vehicle"
-                    className="w-full"
-                    value={selectedVehicle.id}
-                    onChange={handleVehicleChange}
-                    options={vehicles.map((v) => ({
-                      value: v.id,
-                      label: `${v.name} — ${t.categories[v.category]} (${v.volumeCapacity} m³ / ${v.payloadCapacity.toLocaleString()} kg)`,
-                    }))}
-                  />
-                </div>
-
-                <div>
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <label htmlFor="vso-vol-input" className="text-xs font-semibold text-text">
-                      {t.constraints.usedVolumeLabel} (max {selectedVehicle.volumeCapacity} m³)
-                    </label>
-                    <InputNumber
-                      id="vso-vol-input"
-                      size="small"
-                      min={0}
-                      max={Number((selectedVehicle.volumeCapacity * 1.3).toFixed(2))}
-                      step={0.01}
-                      value={safeVol}
-                      onChange={(val) => setUsedVolume(Number(val ?? 0))}
-                      style={{ width: 115 }}
-                    />
-                  </div>
-                  <Slider
+                  <InputNumber
+                    id="vso-vol-input"
+                    size="small"
                     min={0}
-                    max={Number((selectedVehicle.volumeCapacity * 1.2).toFixed(2))}
-                    step={0.001}
+                    max={Number((selectedVehicle.volumeCapacity * 1.3).toFixed(2))}
+                    step={0.01}
                     value={safeVol}
-                    onChange={setUsedVolume}
+                    onChange={(val) => setUsedVolume(Number(val ?? 0))}
+                    style={{ width: 112 }}
+                    className="font-mono tabular-nums"
                   />
                 </div>
+                <Slider
+                  min={0}
+                  max={Number((selectedVehicle.volumeCapacity * 1.2).toFixed(2))}
+                  step={0.001}
+                  value={safeVol}
+                  onChange={setUsedVolume}
+                />
+              </div>
 
-                <div>
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <label htmlFor="vso-pay-input" className="text-xs font-semibold text-text">
-                      {t.constraints.usedPayloadLabel} (max{' '}
-                      {selectedVehicle.payloadCapacity.toLocaleString()} kg)
-                    </label>
-                    <InputNumber
-                      id="vso-pay-input"
-                      size="small"
-                      min={0}
-                      max={Number((selectedVehicle.payloadCapacity * 1.3).toFixed(2))}
-                      step={1}
-                      value={safePay}
-                      onChange={(val) => setUsedPayload(Number(val ?? 0))}
-                      style={{ width: 115 }}
-                    />
-                  </div>
-                  <Slider
+              <div>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <label htmlFor="vso-pay-input" className="text-xs font-semibold text-text">
+                    {t.constraints.usedPayloadLabel}{' '}
+                    <span className="font-mono font-normal tabular-nums text-text-muted">
+                      (max {selectedVehicle.payloadCapacity.toLocaleString()} kg)
+                    </span>
+                  </label>
+                  <InputNumber
+                    id="vso-pay-input"
+                    size="small"
                     min={0}
-                    max={Number((selectedVehicle.payloadCapacity * 1.2).toFixed(2))}
-                    step={0.5}
+                    max={Number((selectedVehicle.payloadCapacity * 1.3).toFixed(2))}
+                    step={1}
                     value={safePay}
-                    onChange={setUsedPayload}
+                    onChange={(val) => setUsedPayload(Number(val ?? 0))}
+                    style={{ width: 112 }}
+                    className="font-mono tabular-nums"
                   />
                 </div>
+                <Slider
+                  min={0}
+                  max={Number((selectedVehicle.payloadCapacity * 1.2).toFixed(2))}
+                  step={0.5}
+                  value={safePay}
+                  onChange={setUsedPayload}
+                />
+              </div>
 
-                <div>
-                  <div className="mb-2 text-xs font-semibold text-text">
-                    {t.constraints.quickBoundariesLabel}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {BOUNDARY_PRESETS.map((bp) => {
-                      const active = Math.abs(computed.vso - bp.ratio) < 0.0001;
-                      return (
-                        <Button
-                          key={bp.label}
-                          size="small"
-                          type={active ? 'primary' : 'default'}
-                          onClick={() => applyBoundaryRatio(bp.ratio)}
-                          className="font-mono text-[11px]"
-                        >
-                          {bp.label}
-                        </Button>
-                      );
-                    })}
-                  </div>
+              <div className="border-t border-border pt-3">
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                  {t.constraints.quickBoundariesLabel}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {BOUNDARY_PRESETS.map((bp) => {
+                    const active = Math.abs(computed.vso - bp.ratio) < 0.0001;
+                    return (
+                      <Button
+                        key={bp.label}
+                        size="small"
+                        type={active ? 'primary' : 'default'}
+                        onClick={() => applyBoundaryRatio(bp.ratio)}
+                        className="font-mono text-[11px] tabular-nums"
+                      >
+                        {bp.label}
+                      </Button>
+                    );
+                  })}
                 </div>
               </div>
-            </Col>
+            </div>
 
-            <Col xs={24} lg={11}>
-              <div className="flex h-full flex-col justify-between rounded-lg border border-border bg-bg p-4">
-                <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-                    {t.constraints.formulaBreakdownTitle}
-                  </div>
-
-                  <div className="mt-3 space-y-3">
-                    <div>
-                      <div className="mb-1 flex justify-between text-xs">
-                        <span className="text-text-muted">{t.constraints.ratioVolume}</span>
-                        <span className="font-mono font-semibold text-text">
-                          {safeVol} / {selectedVehicle.volumeCapacity} ={' '}
-                          {computed.volumeRatio.toFixed(4)} ({(computed.volumeRatio * 100).toFixed(2)}%)
-                        </span>
-                      </div>
-                      <Progress
-                        percent={Math.min(100, Number((computed.volumeRatio * 100).toFixed(2)))}
-                        showInfo={false}
-                        strokeColor={
-                          computed.volumeRatio > 1 + VSO_EPSILON
-                            ? '#dc2626'
-                            : '#038fde'
-                        }
-                      />
-                    </div>
-
-                    <div>
-                      <div className="mb-1 flex justify-between text-xs">
-                        <span className="text-text-muted">{t.constraints.ratioPayload}</span>
-                        <span className="font-mono font-semibold text-text">
-                          {safePay} / {selectedVehicle.payloadCapacity} ={' '}
-                          {computed.payloadRatio.toFixed(4)} ({(computed.payloadRatio * 100).toFixed(2)}%)
-                        </span>
-                      </div>
-                      <Progress
-                        percent={Math.min(100, Number((computed.payloadRatio * 100).toFixed(2)))}
-                        showInfo={false}
-                        strokeColor={
-                          computed.payloadRatio > 1 + VSO_EPSILON
-                            ? '#dc2626'
-                            : '#f59e0b'
-                        }
-                      />
-                    </div>
-                  </div>
+            {/* Right Pane: High-Contrast Monospace Formula Readout */}
+            <div className="flex flex-col justify-between bg-surface-muted/30 p-4 lg:col-span-5">
+              <div className="space-y-3">
+                <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-text-muted">
+                  {t.constraints.formulaBreakdownTitle}
                 </div>
 
-                <div className="mt-4 rounded-lg border border-border bg-surface p-3.5">
+                <div className="wb-progress">
+                  <div className="mb-1 flex justify-between gap-2 text-xs">
+                    <span className="text-text-muted">{t.constraints.ratioVolume}</span>
+                    <span className="font-mono font-semibold tabular-nums text-text">
+                      {safeVol}/{selectedVehicle.volumeCapacity} = {computed.volumeRatio.toFixed(4)}
+                    </span>
+                  </div>
+                  <Progress
+                    percent={Math.min(100, Number((computed.volumeRatio * 100).toFixed(2)))}
+                    showInfo={false}
+                    size={['100%', 6]}
+                    strokeColor={
+                      computed.volumeRatio > 1 + VSO_EPSILON ? '#dc2626' : 'var(--accent)'
+                    }
+                  />
+                </div>
+
+                <div className="wb-progress">
+                  <div className="mb-1 flex justify-between gap-2 text-xs">
+                    <span className="text-text-muted">{t.constraints.ratioPayload}</span>
+                    <span className="font-mono font-semibold tabular-nums text-text">
+                      {safePay}/{selectedVehicle.payloadCapacity} = {computed.payloadRatio.toFixed(4)}
+                    </span>
+                  </div>
+                  <Progress
+                    percent={Math.min(100, Number((computed.payloadRatio * 100).toFixed(2)))}
+                    showInfo={false}
+                    size={['100%', 6]}
+                    strokeColor={
+                      computed.payloadRatio > 1 + VSO_EPSILON ? '#dc2626' : 'var(--amber)'
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                <div className="rounded-[6px] border border-border bg-surface p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div className="text-[11px] uppercase tracking-wider text-text-muted">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
                         {t.constraints.exactVso}
                       </div>
                       <div
                         data-testid="lab-vso-value"
-                        className="font-mono text-2xl font-bold"
+                        className="mt-0.5 font-mono text-3xl font-bold leading-none tabular-nums"
                         style={{ color: getUtilizationStroke(computed.utilizationClass) }}
                       >
                         {computed.vso.toFixed(4)}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="mb-1 text-[11px] uppercase tracking-wider text-text-muted">
+                      <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-text-muted">
                         {t.constraints.classificationLabel}
                       </div>
                       <div data-testid="lab-vso-badge">
@@ -380,171 +374,156 @@ export function ConstraintsLabPage() {
                       </div>
                     </div>
                   </div>
-                  <Text className="mt-2 block text-xs text-text-muted">
+                  <p className="m-0 mt-2.5 border-t border-border pt-2 text-[11.5px] leading-snug text-text-muted">
                     {t.classes[computed.utilizationClass].interpretation}
-                  </Text>
+                  </p>
                 </div>
+
+                <p className="m-0 text-[11px] leading-snug text-text-muted">
+                  {t.constraints.boundaryNote}
+                </p>
 
                 {computed.utilizationClass === 'OVER_CAPACITY' && (
                   <Alert
                     type="error"
                     showIcon
                     icon={<WarningOutlined />}
-                    className="mt-3"
                     message={t.constraints.overflowWarning}
                   />
                 )}
               </div>
-            </Col>
-          </Row>
-        </Card>
-      )}
-
-      {/* Fleet Vehicle Catalog */}
-      <Card
-        size="small"
-        className="border-border bg-surface"
-        title={
-          <div className="py-1">
-            <div className="text-sm font-semibold text-text">
-              {t.constraints.fleetCatalogTitle}
-            </div>
-            <div className="text-xs font-normal text-text-muted">
-              {t.constraints.fleetCatalogSub}
             </div>
           </div>
-        }
-      >
-        <Row gutter={[12, 12]}>
-          {vehicles.map((vehicle) => (
-            <Col key={vehicle.id} xs={24} sm={12} lg={8}>
+        </div>
+      )}
+
+      {/* Compact Fleet Spec Strip */}
+      <div className="overflow-hidden rounded-[6px] border border-border bg-surface">
+        <div className="border-b border-border px-4 py-2.5">
+          <h2 className="m-0 text-[13px] font-semibold text-text">
+            {t.constraints.fleetCatalogTitle}
+          </h2>
+          <p className="m-0 mt-0.5 text-[11.5px] text-text-muted">
+            {t.constraints.fleetCatalogSub}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {vehicles.map((vehicle) => {
+            const selected = vehicle.id === selectedVehicle?.id;
+            return (
               <div
-                className={`flex h-full flex-col justify-between rounded-lg border p-4 transition-colors ${
-                  vehicle.id === selectedVehicle?.id
-                    ? 'border-sky-500 bg-sky-500/5'
-                    : 'border-border bg-bg'
+                key={vehicle.id}
+                className={`flex flex-col justify-between gap-2.5 p-3.5 transition-colors ${
+                  selected ? 'bg-accent/5' : 'bg-surface'
                 } ${!vehicle.active ? 'opacity-60' : ''}`}
               >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-semibold text-text">
-                        <TruckOutlined className="mr-1.5 text-accent" />
-                        {vehicle.name}
-                      </div>
-                      <div className="mt-0.5 text-xs text-text-muted">
-                        {t.categories[vehicle.category]} · {vehicle.origin}
-                      </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="truncate text-[13px] font-semibold text-text">
+                      {vehicle.name}
                     </div>
-                    <Switch
-                      size="small"
-                      checked={vehicle.active}
-                      aria-label={`Toggle ${vehicle.name} active`}
-                      onChange={() => dispatch(toggleVehicleActive(vehicle.id))}
-                    />
-                  </div>
-                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-md bg-surface p-2 text-center text-[11px]">
-                    <div>
-                      <div className="text-text-muted">{t.constraints.maxVolume}</div>
-                      <div className="font-mono font-semibold text-text">
-                        {vehicle.volumeCapacity} m³
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-text-muted">{t.constraints.maxPayload}</div>
-                      <div className="font-mono font-semibold text-text">
-                        {vehicle.payloadCapacity.toLocaleString()} kg
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-text-muted">{t.constraints.maxStops}</div>
-                      <div className="font-mono font-semibold text-text">
-                        {vehicle.maxStops}
-                      </div>
+                    <div className="text-[11px] text-text-muted">
+                      {t.categories[vehicle.category]} · {vehicle.origin}
                     </div>
                   </div>
+                  <Switch
+                    size="small"
+                    checked={vehicle.active}
+                    aria-label={`Toggle ${vehicle.name} active`}
+                    onChange={() => dispatch(toggleVehicleActive(vehicle.id))}
+                  />
                 </div>
-                <Button
-                  size="small"
-                  className="mt-3"
-                  type={vehicle.id === selectedVehicle?.id ? 'primary' : 'default'}
-                  onClick={() => handleVehicleChange(vehicle.id)}
-                >
-                  {t.constraints.inspectVehicle}
-                </Button>
-              </div>
-            </Col>
-          ))}
-        </Row>
-      </Card>
 
-      {/* Constraints & Thresholds Reference */}
-      <Row gutter={[16, 16]}>
-        <Col xs={24} xl={14}>
-          <Card
+                <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
+                  <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums text-text">
+                    <span>{vehicle.volumeCapacity} m³</span>
+                    <span className="text-border" aria-hidden="true">
+                      |
+                    </span>
+                    <span>{vehicle.payloadCapacity.toLocaleString()} kg</span>
+                    <span className="text-border" aria-hidden="true">
+                      |
+                    </span>
+                    <span>
+                      {vehicle.maxStops} {locale === 'id' ? 'stop' : 'stops'}
+                    </span>
+                  </div>
+                  <Button
+                    size="small"
+                    type={selected ? 'primary' : 'default'}
+                    onClick={() => handleVehicleChange(vehicle.id)}
+                    className="text-[11px]"
+                  >
+                    {t.constraints.inspectVehicle}
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Fused 7-Constraints & Thresholds Reference Tables */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div className="overflow-hidden rounded-[6px] border border-border bg-surface xl:col-span-7">
+          <div className="border-b border-border px-4 py-2.5">
+            <h2 className="m-0 text-[13px] font-semibold text-text">
+              {t.constraints.constraintsListTitle}
+            </h2>
+          </div>
+          <Table<ConstraintDefinition>
+            className="fleet-table"
+            rowKey="key"
             size="small"
-            className="h-full border-border bg-surface"
-            title={
-              <span className="text-sm font-semibold text-text">
-                {t.constraints.constraintsListTitle}
-              </span>
-            }
-          >
-            <Table<ConstraintDefinition>
-              className="fleet-table"
-              rowKey="key"
-              size="small"
-              pagination={false}
-              scroll={{ x: 520 }}
-              dataSource={project03.constraints}
-              columns={constraintColumns}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} xl={10}>
-          <Card
+            pagination={false}
+            scroll={{ x: 520 }}
+            dataSource={project03.constraints}
+            columns={constraintColumns}
+          />
+        </div>
+
+        <div className="overflow-hidden rounded-[6px] border border-border bg-surface xl:col-span-5">
+          <div className="border-b border-border px-4 py-2.5">
+            <h2 className="m-0 text-[13px] font-semibold text-text">
+              {t.constraints.thresholdsTableTitle}
+            </h2>
+          </div>
+          <Table
+            className="fleet-table"
+            rowKey="key"
             size="small"
-            className="h-full border-border bg-surface"
-            title={
-              <span className="text-sm font-semibold text-text">
-                {t.constraints.thresholdsTableTitle}
-              </span>
-            }
-          >
-            <Table
-              className="fleet-table"
-              rowKey="key"
-              size="small"
-              pagination={false}
-              dataSource={thresholdRows}
-              columns={[
-                {
-                  title: 'Class',
-                  dataIndex: 'classification',
-                  key: 'classification',
-                  render: (cls: UtilizationClass) => (
-                    <UtilizationTag utilizationClass={cls} label={t.classes[cls].label} />
-                  ),
-                },
-                {
-                  title: 'Rule',
-                  dataIndex: 'rule',
-                  key: 'rule',
-                  render: (rule: string) => <code className="text-xs">{rule}</code>,
-                },
-                {
-                  title: locale === 'id' ? 'Interpretasi' : 'Interpretation',
-                  dataIndex: 'interpretation',
-                  key: 'interpretation',
-                  render: (val: string) => (
-                    <span className="text-xs text-text-muted">{val}</span>
-                  ),
-                },
-              ]}
-            />
-          </Card>
-        </Col>
-      </Row>
+            pagination={false}
+            dataSource={thresholdRows}
+            columns={[
+              {
+                title: 'Class',
+                dataIndex: 'classification',
+                key: 'classification',
+                render: (cls: UtilizationClass) => (
+                  <UtilizationTag utilizationClass={cls} label={t.classes[cls].label} />
+                ),
+              },
+              {
+                title: 'Rule',
+                dataIndex: 'rule',
+                key: 'rule',
+                render: (rule: string) => (
+                  <code className="font-mono text-[11px] tabular-nums text-text">{rule}</code>
+                ),
+              },
+              {
+                title: locale === 'id' ? 'Interpretasi' : 'Interpretation',
+                dataIndex: 'interpretation',
+                key: 'interpretation',
+                render: (val: string) => (
+                  <span className="text-[11.5px] text-text-muted">{val}</span>
+                ),
+              },
+            ]}
+          />
+        </div>
+      </div>
     </div>
   );
 }

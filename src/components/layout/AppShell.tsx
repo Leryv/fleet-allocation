@@ -8,7 +8,7 @@ import {
   SunOutlined,
   UnorderedListOutlined,
 } from '@ant-design/icons';
-import { Button, Drawer, Layout, Menu, Segmented, Tag, Tooltip } from 'antd';
+import { Button, Drawer, Layout, Menu, Segmented, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
 import { useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -38,6 +38,13 @@ export function AppShell({ children }: AppShellProps) {
   )
     ? location.pathname
     : '/';
+
+  const routeLabelMap: Record<string, string> = {
+    '/': t.nav.planner,
+    '/deliveries': t.nav.deliveries,
+    '/constraints': t.nav.constraints,
+    '/case-study': t.nav.caseStudy,
+  };
 
   const menuItems: MenuProps['items'] = [
     {
@@ -71,21 +78,48 @@ export function AppShell({ children }: AppShellProps) {
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
+      <div className="flex h-12 items-center gap-2.5 border-b border-white/10 px-4">
         <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-sm font-bold text-white"
-          style={{ background: 'linear-gradient(135deg, #038fde 0%, #0277bd 100%)' }}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] border border-white/15 bg-white/5 text-sky-300"
           aria-hidden="true"
         >
-          FA
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M8 1.75L13.5 4.9V11.1L8 14.25L2.5 11.1V4.9L8 1.75Z"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M2.5 4.9L8 8.05L13.5 4.9M8 8.05V14.25"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+              opacity="0.7"
+            />
+            <circle cx="8" cy="8.05" r="1.15" fill="currentColor" />
+          </svg>
         </div>
-        <div className="min-w-0">
-          <div className="truncate text-sm font-semibold text-white">{t.brand.title}</div>
-          <div className="truncate text-[11px] text-slate-300">{t.brand.subtitle}</div>
+        <div className="min-w-0 leading-tight">
+          <div className="truncate text-[13px] font-semibold tracking-tight text-white">
+            {t.brand.title}
+          </div>
+          <div className="truncate font-mono text-[10px] text-slate-400">
+            {t.brand.subtitle}
+          </div>
         </div>
       </div>
 
-      <div className="flex-1 py-3">
+      <div className="flex-1 py-2.5">
+        <div className="px-4 pb-1.5 font-mono text-[9.5px] font-medium uppercase tracking-widest text-slate-500">
+          Workbench
+        </div>
         <Menu
           theme="dark"
           mode="inline"
@@ -95,12 +129,17 @@ export function AppShell({ children }: AppShellProps) {
         />
       </div>
 
-      <div className="border-t border-white/10 p-4 text-[11px] text-slate-300">
-        <div className="inline-flex items-center gap-1.5 rounded bg-white/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-sky-200">
+      <div className="border-t border-white/10 px-4 py-3 text-[11px] text-slate-400">
+        <div className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-wider text-sky-200">
+          <span className="h-1.5 w-1.5 rounded-full bg-sky-400" aria-hidden="true" />
           {t.brand.caseStudyTag}
         </div>
-        <div className="mt-2 font-medium text-white">{t.brand.author}</div>
-        <div className="mt-0.5 text-slate-400">VSO-BFD · Redux Toolkit</div>
+        <div className="mt-2 truncate text-[12px] font-medium text-slate-100">
+          {t.brand.author}
+        </div>
+        <div className="mt-0.5 font-mono text-[10px] text-slate-400">
+          VSO-BFD · Redux Toolkit
+        </div>
       </div>
     </div>
   );
@@ -113,7 +152,7 @@ export function AppShell({ children }: AppShellProps) {
 
       <Layout className="min-h-screen bg-bg">
         <Sider
-          width={240}
+          width={216}
           className="fleet-sider hidden lg:block"
           style={{
             background: themeMode === 'dark' ? '#071324' : '#142B45',
@@ -131,7 +170,7 @@ export function AppShell({ children }: AppShellProps) {
           placement="left"
           open={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
-          width={256}
+          width={232}
           styles={{
             body: { padding: 0, background: themeMode === 'dark' ? '#071324' : '#142B45' },
             header: { display: 'none' },
@@ -143,31 +182,36 @@ export function AppShell({ children }: AppShellProps) {
 
         <Layout className="min-w-0 bg-bg">
           <Header
-            className="sticky top-0 z-30 flex h-auto min-h-[60px] flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-4 py-2 sm:px-6"
-            style={{ lineHeight: 'normal' }}
+            className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border bg-surface px-4 sm:px-5"
+            style={{ height: 48, lineHeight: 'normal', paddingBlock: 0 }}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
               <Button
                 type="text"
+                size="small"
                 icon={<MenuOutlined />}
                 aria-label={t.nav.openMenu}
                 className="lg:hidden"
                 onClick={() => setMobileMenuOpen(true)}
               />
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+              <div className="flex min-w-0 items-center gap-2 text-xs">
+                <span className="hidden font-mono text-[10.5px] font-medium uppercase tracking-wider text-text-muted sm:inline">
                   {t.brand.caseStudyTag}
                 </span>
-                <Tag
-                  color={themeMode === 'dark' ? 'blue' : 'gold'}
-                  className="m-0 hidden rounded-full border-0 text-[11px] font-medium sm:inline-flex"
-                >
+                <span className="hidden text-border sm:inline" aria-hidden="true">
+                  /
+                </span>
+                <span className="truncate font-medium text-text">
+                  {routeLabelMap[selectedKey]}
+                </span>
+                <span className="wb-badge wb-badge-info ml-1 hidden font-mono text-[10px] md:inline-flex">
+                  <span className="wb-badge-dot" aria-hidden="true" />
                   {t.header.dataBadge}
-                </Tag>
+                </span>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
               <Segmented<Locale>
                 size="small"
                 aria-label={t.header.languageAria}
@@ -186,7 +230,7 @@ export function AppShell({ children }: AppShellProps) {
                   aria-label={t.header.toggleThemeAria}
                   onClick={() => dispatch(toggleTheme())}
                 >
-                  <span className="hidden sm:inline">
+                  <span className="hidden sm:inline text-xs">
                     {themeMode === 'dark' ? t.header.themeLight : t.header.themeDark}
                   </span>
                 </Button>
@@ -198,26 +242,32 @@ export function AppShell({ children }: AppShellProps) {
                 aria-label={t.header.resetDemo}
                 onClick={() => resetAndClearMockData(dispatch)}
               >
-                <span className="hidden sm:inline">{t.header.resetDemo}</span>
+                <span className="hidden md:inline text-xs">{t.header.resetDemo}</span>
               </Button>
             </div>
           </Header>
 
           <Content
             id="main-content"
-            className="mx-auto w-full max-w-page flex-1 px-4 py-5 sm:px-6 sm:py-6"
+            className="mx-auto w-full max-w-page flex-1 px-4 py-4 sm:px-6 sm:py-5"
           >
             {children}
           </Content>
 
-          <Footer className="border-t border-border bg-surface px-4 py-5 text-xs text-text-muted sm:px-6">
-            <div className="mx-auto flex max-w-page flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="font-semibold text-text">{profile.name}</div>
-                <div className="mt-0.5">
+          <Footer className="border-t border-border bg-surface px-4 py-4 text-xs text-text-muted sm:px-6">
+            <div className="mx-auto flex max-w-page flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                <span className="font-semibold text-text">{profile.name}</span>
+                <span className="hidden text-border sm:inline" aria-hidden="true">
+                  ·
+                </span>
+                <span>
                   {t.footer.educationLabel}: {profile.education}
-                </div>
-                <div className="mt-0.5 text-[11px]">{t.footer.note}</div>
+                </span>
+                <span className="hidden text-border md:inline" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-[11px]">{t.footer.note}</span>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 {visibleChannels.map((ch) => (
@@ -226,7 +276,7 @@ export function AppShell({ children }: AppShellProps) {
                     href={ch.href}
                     target={ch.external ? '_blank' : undefined}
                     rel={ch.external ? 'noopener noreferrer' : undefined}
-                    className="text-xs font-medium text-accent hover:underline"
+                    className="text-xs font-medium text-text-muted transition-colors hover:text-accent"
                   >
                     {ch.label}
                   </a>

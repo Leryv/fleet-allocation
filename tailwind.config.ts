@@ -22,27 +22,24 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
+          '"Plus Jakarta Sans Variable"',
           'ui-sans-serif',
           'system-ui',
-          '-apple-system',
-          '"Segoe UI"',
-          'Roboto',
-          '"Helvetica Neue"',
-          'Arial',
           'sans-serif',
         ],
         mono: [
+          '"JetBrains Mono Variable"',
           'ui-monospace',
           'SFMono-Regular',
-          '"JetBrains Mono"',
-          'Menlo',
-          'Consolas',
           'monospace',
         ],
       },
       maxWidth: {
         page: '1280px',
         prose: '65ch',
+      },
+      borderRadius: {
+        wb: '6px',
       },
     },
   },
