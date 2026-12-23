@@ -11,7 +11,8 @@ import type {
 export type PresetId =
   | 'mixed-bottleneck'
   | 'multi-hub-constraints'
-  | 'tight-capacity-stress';
+  | 'tight-capacity-stress'
+  | 'vso-boundary-showcase';
 
 export interface AllocationPresetMeta {
   id: PresetId;
@@ -370,18 +371,149 @@ export const ALLOCATION_PRESETS: Record<PresetId, AllocationPresetMeta> = {
       },
     ],
   },
+  'vso-boundary-showcase': {
+    id: 'vso-boundary-showcase',
+    label: 'VSO Boundary Showcase',
+    description:
+      'Reference orders calibrated against 10 m³ / 1000 kg units to inspect 0.4999, 0.5, 0.7999, 0.8, 0.9999, 1.0, and >1.0.',
+    vehicles: [
+      {
+        id: 'VH-B1',
+        name: 'Ref CDD 10m³ #1',
+        category: 'CDD_BOX',
+        origin: 'Hub-Jakarta',
+        volumeCapacity: 10,
+        payloadCapacity: 1000,
+        maxStops: 2,
+        active: true,
+      },
+      {
+        id: 'VH-B2',
+        name: 'Ref CDD 10m³ #2',
+        category: 'CDD_BOX',
+        origin: 'Hub-Jakarta',
+        volumeCapacity: 10,
+        payloadCapacity: 1000,
+        maxStops: 2,
+        active: true,
+      },
+      {
+        id: 'VH-B3',
+        name: 'Ref CDD 10m³ #3',
+        category: 'CDD_BOX',
+        origin: 'Hub-Jakarta',
+        volumeCapacity: 10,
+        payloadCapacity: 1000,
+        maxStops: 2,
+        active: true,
+      },
+      {
+        id: 'VH-B4',
+        name: 'Ref CDD 10m³ #4',
+        category: 'CDD_BOX',
+        origin: 'Hub-Jakarta',
+        volumeCapacity: 10,
+        payloadCapacity: 1000,
+        maxStops: 2,
+        active: true,
+      },
+    ],
+    orders: [
+      {
+        id: 'ORD-B1',
+        orderCode: 'DO-B4999',
+        origin: 'Hub-Jakarta',
+        destinationZone: 'Corridor-North',
+        stopId: 'STOP-LOW',
+        volumeM3: 4.999,
+        payloadKg: 250,
+        deliveryWindow: 'AM_WINDOW',
+        allowedCategories: ['CDD_BOX'],
+      },
+      {
+        id: 'ORD-B2',
+        orderCode: 'DO-B5000',
+        origin: 'Hub-Jakarta',
+        destinationZone: 'Corridor-East',
+        stopId: 'STOP-MOD1',
+        volumeM3: 5.0,
+        payloadKg: 350,
+        deliveryWindow: 'AM_WINDOW',
+        allowedCategories: ['CDD_BOX'],
+      },
+      {
+        id: 'ORD-B3',
+        orderCode: 'DO-B7999',
+        origin: 'Hub-Jakarta',
+        destinationZone: 'Corridor-South',
+        stopId: 'STOP-MOD2',
+        volumeM3: 3.0,
+        payloadKg: 799.9,
+        deliveryWindow: 'PM_WINDOW',
+        allowedCategories: ['CDD_BOX'],
+      },
+      {
+        id: 'ORD-B4',
+        orderCode: 'DO-B8000',
+        origin: 'Hub-Jakarta',
+        destinationZone: 'Corridor-North',
+        stopId: 'STOP-OPT1',
+        volumeM3: 2.0,
+        payloadKg: 800,
+        deliveryWindow: 'PM_WINDOW',
+        allowedCategories: ['CDD_BOX'],
+      },
+      {
+        id: 'ORD-B5',
+        orderCode: 'DO-B9999',
+        origin: 'Hub-Jakarta',
+        destinationZone: 'Corridor-East',
+        stopId: 'STOP-OPT2',
+        volumeM3: 9.999,
+        payloadKg: 500,
+        deliveryWindow: 'PM_WINDOW',
+        allowedCategories: ['CDD_BOX'],
+      },
+      {
+        id: 'ORD-B6',
+        orderCode: 'DO-B1000',
+        origin: 'Hub-Jakarta',
+        destinationZone: 'Corridor-South',
+        stopId: 'STOP-PRF',
+        volumeM3: 10.0,
+        payloadKg: 700,
+        deliveryWindow: 'AM_WINDOW',
+        allowedCategories: ['CDD_BOX'],
+      },
+      {
+        id: 'ORD-B7',
+        orderCode: 'DO-BOVER',
+        origin: 'Hub-Jakarta',
+        destinationZone: 'Corridor-South',
+        stopId: 'STOP-OVR',
+        volumeM3: 10.5,
+        payloadKg: 600,
+        deliveryWindow: 'PM_WINDOW',
+        allowedCategories: ['CDD_BOX'],
+      },
+    ],
+  },
 };
 
 export interface AllocationState {
   activePresetId: PresetId;
   vehicles: FleetVehicle[];
   orders: DeliveryOrder[];
+  selectedOrderIds: string[];
+  focusedVehicleId: string | null;
   validationError: string | null;
   actionNotice: string | null;
   nextOrderSeq: number;
 }
 
-function clonePreset(presetId: PresetId): Pick<AllocationState, 'vehicles' | 'orders'> {
+function clonePreset(
+  presetId: PresetId,
+): Pick<AllocationState, 'vehicles' | 'orders' | 'selectedOrderIds' | 'focusedVehicleId'> {
   const preset = ALLOCATION_PRESETS[presetId];
   return {
     vehicles: preset.vehicles.map((v) => ({ ...v })),
@@ -389,6 +521,8 @@ function clonePreset(presetId: PresetId): Pick<AllocationState, 'vehicles' | 'or
       ...o,
       allowedCategories: [...o.allowedCategories],
     })),
+    selectedOrderIds: preset.orders.map((o) => o.id),
+    focusedVehicleId: preset.vehicles[0]?.id ?? null,
   };
 }
 
@@ -398,6 +532,8 @@ export function createInitialAllocationState(): AllocationState {
     activePresetId: 'mixed-bottleneck',
     vehicles: seed.vehicles,
     orders: seed.orders,
+    selectedOrderIds: seed.selectedOrderIds,
+    focusedVehicleId: seed.focusedVehicleId,
     validationError: null,
     actionNotice: null,
     nextOrderSeq: 500,
@@ -447,6 +583,8 @@ const allocationSlice = createSlice({
       state.activePresetId = action.payload;
       state.vehicles = preset.vehicles;
       state.orders = preset.orders;
+      state.selectedOrderIds = preset.selectedOrderIds;
+      state.focusedVehicleId = preset.focusedVehicleId;
       state.validationError = null;
       state.actionNotice = `Loaded preset "${ALLOCATION_PRESETS[action.payload].label}".`;
     },
@@ -470,6 +608,7 @@ const allocationSlice = createSlice({
         deliveryWindow: action.payload.deliveryWindow,
         allowedCategories: [...action.payload.allowedCategories],
       });
+      state.selectedOrderIds.push(id);
       state.validationError = null;
       state.actionNotice = `Added mock order ${action.payload.orderCode.trim().toUpperCase()} and recomputed both strategies.`;
     },
@@ -503,10 +642,26 @@ const allocationSlice = createSlice({
       }
       const removed = state.orders[idx];
       state.orders.splice(idx, 1);
+      state.selectedOrderIds = state.selectedOrderIds.filter((id) => id !== action.payload);
       state.validationError = null;
       state.actionNotice = removed
         ? `Removed mock order ${removed.orderCode}.`
         : 'Removed mock order.';
+    },
+    setSelectedOrderIds(state, action: PayloadAction<string[]>) {
+      const validIds = new Set(state.orders.map((o) => o.id));
+      state.selectedOrderIds = action.payload.filter((id) => validIds.has(id));
+    },
+    toggleOrderSelected(state, action: PayloadAction<string>) {
+      const exists = state.selectedOrderIds.includes(action.payload);
+      if (exists) {
+        state.selectedOrderIds = state.selectedOrderIds.filter((id) => id !== action.payload);
+      } else if (state.orders.some((o) => o.id === action.payload)) {
+        state.selectedOrderIds.push(action.payload);
+      }
+    },
+    setFocusedVehicleId(state, action: PayloadAction<string | null>) {
+      state.focusedVehicleId = action.payload;
     },
     toggleVehicleActive(state, action: PayloadAction<string>) {
       const vehicle = state.vehicles.find((v) => v.id === action.payload);
@@ -530,6 +685,9 @@ export const {
   addOrder,
   updateOrder,
   removeOrder,
+  setSelectedOrderIds,
+  toggleOrderSelected,
+  setFocusedVehicleId,
   toggleVehicleActive,
   clearValidationError,
   resetMockData,

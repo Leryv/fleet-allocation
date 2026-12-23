@@ -6,6 +6,13 @@ import {
   resetMockData,
   type AllocationState,
 } from './allocationSlice';
+import {
+  createInitialUiState,
+  persistUiState,
+  syncDocumentUiState,
+  uiReducer,
+  type UiState,
+} from './uiSlice';
 
 export const STORAGE_KEY = 'andika_p03_redux_state_v1';
 
@@ -23,9 +30,15 @@ function loadPersistedAllocationState(): AllocationState | undefined {
       return undefined;
     }
     const base = createInitialAllocationState();
+    const validOrderIds = new Set(parsed.orders.map((o) => o.id));
+    const selectedOrderIds = Array.isArray(parsed.selectedOrderIds)
+      ? parsed.selectedOrderIds.filter((id) => validOrderIds.has(id))
+      : parsed.orders.map((o) => o.id);
     return {
       ...base,
       ...parsed,
+      selectedOrderIds,
+      focusedVehicleId: parsed.focusedVehicleId ?? parsed.vehicles[0]?.id ?? null,
       validationError: null,
       actionNotice: null,
     };
@@ -34,14 +47,22 @@ function loadPersistedAllocationState(): AllocationState | undefined {
   }
 }
 
-export function createAppStore(preloadedAllocationState?: AllocationState) {
+export function createAppStore(
+  preloadedAllocationState?: AllocationState,
+  preloadedUiState?: UiState,
+) {
   return configureStore({
     reducer: {
       allocation: allocationReducer,
+      ui: uiReducer,
     },
-    preloadedState: preloadedAllocationState
-      ? { allocation: preloadedAllocationState }
-      : undefined,
+    preloadedState:
+      preloadedAllocationState || preloadedUiState
+        ? {
+            allocation: preloadedAllocationState ?? createInitialAllocationState(),
+            ui: preloadedUiState ?? createInitialUiState(),
+          }
+        : undefined,
   });
 }
 
@@ -49,21 +70,31 @@ export type AppStore = ReturnType<typeof createAppStore>;
 export type RootState = ReturnType<AppStore['getState']>;
 export type AppDispatch = AppStore['dispatch'];
 
-export const store = createAppStore(loadPersistedAllocationState());
+export const store = createAppStore(
+  loadPersistedAllocationState(),
+  createInitialUiState(),
+);
 
 if (typeof window !== 'undefined') {
-  let lastSaved = '';
+  syncDocumentUiState(store.getState().ui);
+  let lastSavedAllocation = '';
+  let lastSavedUi = '';
   store.subscribe(() => {
+    const state = store.getState();
     try {
-      const current = store.getState().allocation;
-      const serialized = JSON.stringify(current);
-      if (serialized === lastSaved) {
-        return;
+      const serializedAlloc = JSON.stringify(state.allocation);
+      if (serializedAlloc !== lastSavedAllocation) {
+        lastSavedAllocation = serializedAlloc;
+        window.localStorage.setItem(STORAGE_KEY, serializedAlloc);
       }
-      lastSaved = serialized;
-      window.localStorage.setItem(STORAGE_KEY, serialized);
     } catch {
       // Ignore storage errors in restricted environments.
+    }
+    const serializedUi = JSON.stringify(state.ui);
+    if (serializedUi !== lastSavedUi) {
+      lastSavedUi = serializedUi;
+      syncDocumentUiState(state.ui);
+      persistUiState(state.ui);
     }
   });
 }

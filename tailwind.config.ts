@@ -6,6 +6,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        navy: 'var(--navy)',
+        'navy-deep': 'var(--navy-deep)',
         bg: 'var(--bg)',
         surface: 'var(--surface)',
         'surface-muted': 'var(--surface-muted)',
@@ -13,7 +15,9 @@ const config: Config = {
         'text-muted': 'var(--text-muted)',
         border: 'var(--border)',
         accent: 'var(--accent)',
+        'accent-hover': 'var(--accent-hover)',
         'accent-contrast': 'var(--accent-contrast)',
+        amber: 'var(--amber)',
         focus: 'var(--focus)',
       },
       fontFamily: {
@@ -37,7 +41,7 @@ const config: Config = {
         ],
       },
       maxWidth: {
-        page: '1120px',
+        page: '1280px',
         prose: '65ch',
       },
     },

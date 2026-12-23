@@ -1,23 +1,22 @@
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { describe, expect, it } from 'vitest';
 import { App } from '../src/App';
 import { createAppStore } from '../src/store';
 
-function renderApp() {
+function renderApp(initialEntries?: string[]) {
   const store = createAppStore();
   render(
     <Provider store={store}>
-      <App />
+      <App initialEntries={initialEntries} />
     </Provider>,
   );
   return { store };
 }
 
-describe('Project 03 interactive app', () => {
-  it('renders single h1, both required disclaimers, and side-by-side strategies', () => {
-    renderApp();
+describe('Fleet Allocation interactive multi-route app', () => {
+  it('renders single h1, both required disclaimers, and side-by-side strategies on /', () => {
+    renderApp(['/']);
     const headings = screen.getAllByRole('heading', { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent('Logistics Fleet Allocation System');
@@ -27,33 +26,55 @@ describe('Project 03 interactive app', () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByText('Illustrative example with invented data. Not production results.').length,
-    ).toBeGreaterThanOrEqual(1);
-    expect(screen.getByRole('region', { name: /FIRST_FIT allocation result/i })).toBeInTheDocument();
+      screen.getByText('Illustrative example with invented data. Not production results.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: /FIRST_FIT allocation result/i }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('region', { name: /VSO-BFD \+ Local Search allocation result/i }),
     ).toBeInTheDocument();
   });
 
-  it('switches presets, adds an order, removes an order, and resets mock data', async () => {
-    const user = userEvent.setup();
-    renderApp();
+  it('runs optimization and lets users switch presets on /', () => {
+    renderApp(['/']);
 
-    // Switch preset
-    await user.click(screen.getByRole('button', { name: 'Multi-Hub Constraints' }));
-    expect(screen.getByRole('heading', { name: /Mock Delivery Orders \(6\)/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Multi-Hub Constraints'));
+    expect(screen.getAllByText('JKT Wingbox #1').length).toBeGreaterThanOrEqual(1);
 
-    // Open Add Mock Order form and add one order
-    await user.click(screen.getByRole('button', { name: /Add Mock Order/i }));
-    await user.click(screen.getByRole('button', { name: 'Save Order' }));
-    expect(screen.getByRole('heading', { name: /Mock Delivery Orders \(7\)/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/Run Optimization/i));
+    expect(
+      screen.getByText(/Deterministic optimization recomputed for the selected orders/i),
+    ).toBeInTheDocument();
 
-    // Remove the first order row
-    await user.click(screen.getByRole('button', { name: /Remove order DO-201/i }));
-    expect(screen.getByRole('heading', { name: /Mock Delivery Orders \(6\)/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/Clear Selection/i));
+    expect(
+      screen.getAllByText(/Select at least one order and keep a compatible vehicle active/i)
+        .length,
+    ).toBeGreaterThanOrEqual(1);
 
-    // Reset restores mixed-bottleneck default preset (8 orders)
-    await user.click(screen.getByRole('button', { name: 'Reset Mock Data' }));
-    expect(screen.getByRole('heading', { name: /Mock Delivery Orders \(8\)/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/Select All/i));
+    fireEvent.click(screen.getByLabelText('Reset Mock Data'));
+    expect(screen.getAllByText('DO-101').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('supports adding, removing, and resetting orders on /deliveries', async () => {
+    renderApp(['/deliveries']);
+
+    fireEvent.click(screen.getByText('Multi-Hub Constraints'));
+    expect(screen.getByText(/Mock Delivery Orders \(6\)/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText(/Add Mock Order/i));
+    const saveBtn = await screen.findByText('Save Order');
+    fireEvent.click(saveBtn);
+    expect(await screen.findByText(/Mock Delivery Orders \(7\)/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText(/Remove order DO-201/i));
+    const confirmYes = await screen.findByText('Yes');
+    fireEvent.click(confirmYes);
+    expect(await screen.findByText(/Mock Delivery Orders \(6\)/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('Reset Mock Data'));
+    expect(await screen.findByText(/Mock Delivery Orders \(8\)/i)).toBeInTheDocument();
   });
 });
